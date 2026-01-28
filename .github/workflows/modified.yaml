@@ -1,0 +1,58 @@
+name: Test Pull Request Branch
+
+# CINTENT >> MANUAL_TRIGGER
+# on:
+#   pull_request:
+#     types: [opened, synchronize, reopened]
+on: [repository_dispatch, workflow_dispatch]
+
+jobs:
+  test:
+    name: Test (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # CINTENT >> REMOVE_MATRIX
+        # python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python: ["3.13"]
+    steps:
+      - uses: actions/checkout@master
+        with:
+          fetch-depth: 0
+      - name: Commit Linter
+        uses: wagoid/commitlint-github-action@v5
+      - name: Setup node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+          # CINTENT >> REMOVE_CACHE
+          # enable-cache: true
+          # cache-dependency-glob: "uv.lock"
+      # CINTENT >> INSERT_CINTENT
+      - uses: JavidDitty/setup-cintent@3e5b2faf83a2ad32c22a1cd0f86f5f20ea53a5ab
+      - id: install
+        name: Install project
+        run: ./scripts/install
+      - id: format
+        name: Code format checking
+        run: ./scripts/format --check .
+      - id: lint
+        name: Code linting
+        run: ./scripts/lint --output-format=github .
+      - id: typecheck
+        name: Static types check
+        run: ./scripts/typecheck
+      - id: tests
+        name: Tests
+        run: ./scripts/test
+      # CINTENT >> INSERT_CINTENT
+      - name: Upload CIntent Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.CINTENT_ARTIFACT_NAME }}
+          path: ${{ env.CINTENT_LOGS }}
