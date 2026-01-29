@@ -33,7 +33,9 @@ jobs:
           # enable-cache: true
           # cache-dependency-glob: "uv.lock"
       # CINTENT >> INSERT_CINTENT
-      - uses: JavidDitty/setup-cintent@3e5b2faf83a2ad32c22a1cd0f86f5f20ea53a5ab
+      - uses: JavidDitty/setup-cintent@3638849e94bdb037f0a405375686a8550e6df904
+        with:
+          nonblocking: true
       - id: install
         name: Install project
         run: ./scripts/install
