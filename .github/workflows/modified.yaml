@@ -29,6 +29,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
+          enable-cache: false
           # CINTENT >> REMOVE_CACHE
           # enable-cache: true
           # cache-dependency-glob: "uv.lock"
